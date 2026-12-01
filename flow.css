@@ -28,7 +28,7 @@
 .ttl{font-size:clamp(19px,5.6vw,34px)!important;line-height:1.1}
 
 /* v20: tên chương trình dài hơn -> chữ nhỏ lại, ngắt dòng đẹp (THÊM 1K - / ĐUA NGAY NHẬN QUÀ) */
-#gate h2.gname{font-size:clamp(24px,7.4vw,44px)!important;line-height:1.12}
+#gate h2.gname{font-size:clamp(18px,5.4vw,40px)!important;line-height:1.12}
 #gate h2.gname span{display:inline-block}
 .ttl{font-size:clamp(14px,4.3vw,26px)!important;line-height:1.12!important}
 /* v20: nút BẮT ĐẦU ĐUA nằm giữa sân đua, chờ người chơi bấm rồi mới đếm 3-2-1 (v21: dời xuống top:60% cho cân đối, dễ thấy hơn) */

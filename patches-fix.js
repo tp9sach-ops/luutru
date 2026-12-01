@@ -1,4 +1,4 @@
-/* PATCHES-FIX (v49) – nối vào cuối window.P25 (loader.js áp bằng tìm-và-thay lên game.js). Nạp TRƯỚC loader.js trong index.html.
+/* PATCHES-FIX (v50) – nối vào cuối window.P25 (loader.js áp bằng tìm-và-thay lên game.js). Nạp TRƯỚC loader.js trong index.html.
    v49: nút BẮT ĐẦU ĐUA sau đoạn mở đầu TVC, bấm xong mới đếm 3-2-1 kèm tiếng ting ting ting, rồi ĐUA! (countdown() trong game.js).
    v48 (giảm giật lag): (1) độ nét tối đa 1,5 (màn lớn 1,25) thay vì 2: màn điện thoại 3x vẽ ít điểm ảnh hơn nhiều; (2) cọp đua + cọp khán giả bật frustumCulled (trước đây luôn vẽ cả 24 con 24.000 tam giác dù nằm ngoài màn hình), hình cầu bao rộng 5 đơn vị để không bị cắt nhầm.
    v41 (lỗi mới vào trang cọp đơ/mất ~1 giây): game gọi buildScene() (dựng lại TOÀN BỘ cảnh) nhiều lần liên tiếp khi mở trang (cache -> dữ liệu mới -> logo -> font), cọp mới dựng ở tư thế gốc cho tới khung kế.
@@ -37,7 +37,9 @@ var mine=[
     gb.onclick=function(){gb.onclick=null;gb.hidden=true;try{ac()}catch(e){}if(tok!==cdTok)return res();run()}})}`],
 [`$('cd').hidden=true;$('sp').disabled=!LP.length;`,`$('cd').hidden=true;try{$('go').hidden=true}catch(e){}$('sp').disabled=!LP.length;`],
 /* v49: hóa đơn tối thiểu hiển thị 159k (patches.js v22 cố định '155k'; áp SAU patches.js nên đổi ở đây) */
-[`$('mn').textContent='155k'`,`$('mn').textContent='159k'`]
+[`$('mn').textContent='155k'`,`$('mn').textContent='159.000đ'`],
+/* v50: đổi tên chương trình -> Đua quà giáng sinh - rinh quà cực đỉnh; thanh tiêu đề điện ảnh khi đua */
+[`'9 SẠCH · ĐUA CỌP TRÚNG QUÀ'`,`'9 SẠCH · ĐUA QUÀ GIÁNG SINH'`]
 ],cur=[];
 try{Object.defineProperty(window,'P25',{configurable:true,get:function(){return cur.concat(mine)},set:function(a){cur=a||[]}})}catch(e){}
 })();
