@@ -7,14 +7,14 @@ try{window.CFG=window.CFG||{};window.CFG.FB_APP_ID=''}catch(e){}
 /* v34: máy chủ cũ đòi họ tên -> claim không có tên thì tự thêm ten='Khách <4 số cuối>'. */
 (function(){var a0=window.api;if(typeof a0==='function'&&!a0.__v34){window.api=function(a,d){if(a==='claim'&&d&&!d.fbt&&!d.ten&&d.sdt)d=Object.assign({},d,{ten:'Khách '+String(d.sdt).slice(-4)});return a0.call(this,a,d)};window.api.__v34=1}})();
 (function(){
-var HASH='#9sach #banhsaurieng9sach #duacop #them1k #duangaynhanqua';
-var FILE='them1k-duangaynhanqua.jpg';
+var HASH='#9sach #banhsaurieng9sach #duacop #duaquagiangsinh #rinhquacucdinh';
+var FILE='duaquagiangsinh-rinhquacucdinh.jpg';
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function loadImg(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
 function cover(x,im,X,Y,W,H){var k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(im,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
 /* caption chia sẻ (dùng chung: share-fix.js, zalo-open.js): viết bằng lời của KHÁCH chơi (ngôi 'mình'), không phải lời của 9 Sạch */
-window.DCcap=function(prize){return '🐯🏆 Mình vừa chơi THÊM 1K - ĐUA NGAY NHẬN QUÀ ở 9 Sạch và cọp của mình về NHẤT, rinh ngay '+prize+' luôn nè! 🎁🎉\nHồi hộp muốn nổ tim, cọp nào đội quà về đích trước là quà đó thuộc về mình thật luôn! 🔥\n👉 Ai có hóa đơn từ 159k tại 9 Sạch là được đua, mọi người thử vận may như mình đi nha! 😍\n'+HASH};
+window.DCcap=function(prize){return '🐯🏆 Mình vừa chơi Đua quà giáng sinh - rinh quà cực đỉnh ở 9 Sạch và cọp của mình về NHẤT, rinh ngay '+prize+' luôn nè! 🎁🎉\nHồi hộp muốn nổ tim, cọp nào đội quà về đích trước là quà đó thuộc về mình thật luôn! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch từ trên 159.000đ là được đua, mọi người thử vận may như mình đi nha! 😍\n'+HASH};
 function loadGift(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();if(!/^data:/.test(src))im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
 function fitText(x,txt,wt,max,maxW){var s=max;do{x.font=wt+' '+s+'px "Be Vietnam Pro",sans-serif';s-=2}while(s>20&&x.measureText(txt).width>maxW)}
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
@@ -50,9 +50,9 @@ function mkCollage(prize){
    /* dải chữ trên cùng + dưới cùng */
    g=x.createLinearGradient(0,0,0,150);g.addColorStop(0,'rgba(5,30,22,.9)');g.addColorStop(1,'rgba(5,30,22,0)');x.fillStyle=g;x.fillRect(0,0,W,150);
    g=x.createLinearGradient(0,H-250,0,H);g.addColorStop(0,'rgba(5,30,22,0)');g.addColorStop(1,'rgba(5,30,22,.94)');x.fillStyle=g;x.fillRect(0,H-250,W,250);
-   x.textAlign='center';x.fillStyle='#ffe08a';var t1='9 SẠCH · THÊM 1K - ĐUA NGAY NHẬN QUÀ';fitText(x,t1,'800',44,W-80);x.fillText(t1,W/2,70);
+   x.textAlign='center';x.fillStyle='#ffe08a';var t1='9 SẠCH · ĐUA QUÀ GIÁNG SINH - RINH QUÀ CỰC ĐỈNH';fitText(x,t1,'800',44,W-80);x.fillText(t1,W/2,70);
    var t2='VỀ NHẤT! '+String(prize||'').slice(0,22);x.fillStyle='#fff';x.shadowColor='#000b';x.shadowBlur=10;fitText(x,t2,'900',72,W-80);x.fillText(t2,W/2,H-120);x.shadowBlur=0;
-   x.fillStyle='#ffd05a';x.font='700 34px "Be Vietnam Pro",sans-serif';x.fillText('#9sach #banhsaurieng9sach #duacop #them1k',W/2,H-60);
+   x.fillStyle='#ffd05a';x.font='700 34px "Be Vietnam Pro",sans-serif';x.fillText('#9sach #banhsaurieng9sach #duacop #duaquagiangsinh',W/2,H-60);
    return new Promise(function(ok){try{c.toBlob(function(b){ok(b)},'image/jpeg',.9)}catch(e){ok(null)}})}
   /* ảnh quà khác nguồn (không CORS) làm canvas bị khóa -> toBlob lỗi: vẽ lại bằng hộp quà dựng bằng mã */
   return Promise.resolve().then(function(){return build(true)}).then(function(b){return b||(gift?build(false):null)}).catch(function(){return build(false)}).catch(function(){return null})})}
