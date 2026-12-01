@@ -6,7 +6,7 @@ Mỗi quy tắc có mã (A1, B1…). Mục **🛡️ Kiểm tra quy tắc** tron
 | Mã | Quy tắc | Ai đảm bảo |
 |---|---|---|
 | A1 | Tên chương trình thống nhất mọi nơi: **Đua quà giáng sinh - rinh quà cực đỉnh**. | Kiểm tra (Cài đặt) |
-| A2 | Điều kiện đủ: khách có hóa đơn mua sắm tại 9 Sạch **từ trên 159.000đ** (hoặc từ 159k theo quy định vận hành tại quầy). | **Nhân viên** – hệ thống không có ô nhập tiền nên KHÔNG kiểm số tiền |
+| A2 | Điều kiện đủ: khách có hóa đơn mua sắm tại 9 Sạch **từ 159.000đ trở lên** (đúng 159.000đ vẫn được đua). | **Nhân viên** – hệ thống không có ô nhập tiền nên KHÔNG kiểm số tiền |
 | A3 | Mỗi số hóa đơn đua 1 lần. Trùng số (không phân biệt hoa/thường, khoảng trắng) bị chặn trên TOÀN hệ thống, kể cả khác cửa hàng. | Hệ thống |
 
 ## B. Cơ cấu 6 giải
@@ -20,7 +20,7 @@ Mỗi quy tắc có mã (A1, B1…). Mục **🛡️ Kiểm tra quy tắc** tron
 |---|---|---|
 | C1 | Máy chủ bốc quà (ngẫu nhiên có trọng số); game chỉ dàn cảnh cho cọp về nhất. Khách không tác động được kết quả. | Hệ thống |
 | C2 | Ô "Tỷ lệ" là **trọng số**. Xác suất thật của một giải = trọng số ÷ tổng trọng số các giải **đang mở**. | Hệ thống |
-| C3 | Giải **đóng** thì 0%, không bao giờ trúng; các giải còn lại tự chia lại. Giải đóng khi: tắt · tỷ lệ 0 · hết kho · (VIP) ngoài thời gian chạy · (VIP) đủ số trong ngày. | Hệ thống |
+| C3 | Giải **đóng** thì 0%, không bao giờ trúng; các giải còn lại tự chia lại. Giải đóng khi: tắt · tỷ lệ 0 · **tồn = 0 (quà thường lẫn VIP, dù tỷ lệ cài bao nhiêu)** · (VIP) ngoài thời gian chạy · (VIP) đủ số trong ngày. | Hệ thống |
 | C4 | Không phải sửa tay tỷ lệ khi một giải hết; muốn đổi mức ưu tiên thì đổi trọng số ở mục 🎄 Quà tặng. | Nhân viên/quản lý |
 
 ## D. Kho và giữ chỗ
@@ -56,28 +56,35 @@ Mỗi quy tắc có mã (A1, B1…). Mục **🛡️ Kiểm tra quy tắc** tron
 |---|---|---|
 | H1 | Quản lý tổng xem/sửa mọi cửa hàng. Admin cửa hàng (link có mã riêng) chỉ thao tác cửa hàng mình. Đổi mã làm link cũ hết hiệu lực. | Hệ thống |
 
-## I. Lượt treo
+## I. Lượt treo (đua xong, khách chưa chia sẻ / chưa nhập SĐT)
 | Mã | Quy tắc | Ai đảm bảo |
 |---|---|---|
-| I1 | Lượt đua xong mà khách không nhập thông tin **không tự hết hạn** và vẫn giữ chỗ kho. Nhân viên xem cảnh báo "treo quá 30 phút" / "chưa trao quá 24 giờ" và xử lý. | Kiểm tra |
+| I1 | Đua xong mà chưa chia sẻ Facebook / chưa nhập SĐT: kết quả được **LƯU trên máy khách** (localStorage `dc_pend`, tối đa 30 ngày). Tải lại / mở lại trang vẫn hiện màn nhận quà. Lượt này vẫn giữ chỗ kho, KHÔNG tự hết hạn. | Máy khách + Kiểm tra |
+| I2 | Nút **TRAO QUÀ** chỉ xuất hiện khi khách đã chia sẻ Facebook, hoặc nhập SĐT hợp lệ, hoặc nhập 999. | Hệ thống |
+| I3 | Không có SĐT/Facebook: nhập **999** vào ô SĐT, **để trống Họ tên** → ghi nhận (tên "Khách không SĐT") và hiện nút TRAO QUÀ. Cần dán lại Code.gs. | Hệ thống |
+| I4 | Nhân viên đối chiếu hóa đơn thật trước khi bấm TRAO QUÀ (chốt chặn chống số hóa đơn bịp). | **Nhân viên** |
 
-## Kết quả kiểm chứng (23/23 đạt trên bộ giả lập Code.gs – chưa chạy trên Google Sheet thật)
+## Kết quả kiểm chứng (31/31 đạt trên bộ giả lập Code.gs – chưa chạy trên Google Sheet thật)
 Chạy lại: `node tests/sim.js` trong repo `vongquay`.
 - 20.000 lượt đua với 6 giải: tỷ lệ thực tế lệch ≤0,13 điểm % so với trọng số.
 - Hết kho: mỗi giải ra đúng bằng số kho, lượt kế tiếp báo hết quà; giải tắt/tỷ lệ 0 không bao giờ trúng.
 - VIP: đúng 3/ngày, sang ngày mở lại, quá NgayKT = 0.
 - Hóa đơn trùng (hoa/thường, khoảng trắng, khác cửa hàng) bị chặn; kho chỉ trừ khi trao; trao 2 lần bị chặn.
 
-## Rủi ro đã biết (chưa xử lý – cần chủ chương trình quyết định)
-1. **Số tiền hóa đơn không được kiểm** (A2). Ai biết link đều đua được; chỉ khâu trao quà có nhân viên chặn.
-2. **Vét sạch quà bằng số hóa đơn bịa**: mô phỏng cho thấy 120 lượt bịa là hết 120 quà của cửa hàng vì mỗi lượt giữ chỗ ngay (I1).
-3. **Lượt bỏ dở giữ kho vĩnh viễn**: khách đua xong đóng trang thì suất đó mất, cửa hàng có thể báo hết quà dù kho thật còn.
-4. **Số hóa đơn trùng kiểm trên toàn hệ thống**: nếu mỗi cửa hàng đánh số hóa đơn riêng, khách ở cửa hàng khác có thể bị chặn oan (A3).
-5. **Quà thường không có giới hạn ngày** (E3): nếu muốn giới hạn "Bánh ổ size 12" hay "Pana" mỗi ngày, phải tích VIP.
-6. Đổi tỷ lệ/kho không có nhật ký thay đổi (chỉ có lịch sử phiên bản của Google Sheet).
+## Đã chốt (Giang)
+- Đúng 159.000đ vẫn được đua.
+- Lượt đua bỏ dở lưu trên máy khách; chia sẻ hoặc nhập SĐT (hoặc 999 + tên trống) mới hiện nút TRAO QUÀ.
+- Số hóa đơn bịp: nhân viên kiểm hóa đơn thật rồi mới bấm TRAO QUÀ.
+- Quà thường hay VIP, tồn = 0 → tỷ lệ 0%.
 
-## Điểm cần chốt
-- "Từ trên 159.000đ": hóa đơn đúng 159.000đ có được đua không? (Quy định quầy ghi "từ 159k".)
-- Có tự nhả lượt bỏ dở sau 30–60 phút không? (đề xuất: có)
-- Giải nào tích VIP và giới hạn mấy suất/ngày? Trọng số 6 giải là bao nhiêu? (chưa có số nào do bạn chốt)
-- Số hóa đơn trùng: theo toàn hệ thống hay theo từng cửa hàng?
+## Rủi ro còn lại
+1. Số tiền hóa đơn không được kiểm (A2): nhân viên kiểm tay.
+2. Lượt treo mà khách không bao giờ mở lại vẫn giữ 1 suất kho (không tự nhả).
+3. Số hóa đơn trùng kiểm trên TOÀN hệ thống (A3): có thể chặn oan nếu mỗi cửa hàng đánh số riêng.
+4. Quà thường không có giới hạn ngày (E3): muốn giới hạn phải tích VIP.
+5. Đổi tỷ lệ/kho không có nhật ký thay đổi.
+6. Xóa dữ liệu trình duyệt / ẩn danh thì mất lượt treo trên máy khách (suất vẫn giữ kho).
+
+## Còn cần Giang chốt
+- Giải nào tích VIP, giới hạn mấy suất/ngày? Trọng số 6 giải?
+- Số hóa đơn trùng: toàn hệ thống hay từng cửa hàng?
