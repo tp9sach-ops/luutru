@@ -3,7 +3,7 @@
 Game thay cho Vòng Quay: khách bấm **ĐUA CỌP**, mỗi món quà là một chú cọp vàng đội hộp quà trên đầu chạy trên đường đua. Cọp đội quà nào về đích trước thì khách nhận quà đó.
 
 ## Thể lệ
-- **Điều kiện đủ:** khách hàng có hóa đơn mua sắm tại 9 Sạch từ trên 159.000đ (hoặc từ 159k theo quy định vận hành tại quầy). Mỗi hóa đơn đua 1 lần.
+- **Điều kiện đủ:** khách hàng có hóa đơn mua sắm tại 9 Sạch **từ 159.000đ trở lên** (đúng 159.000đ vẫn được đua). Mỗi hóa đơn đua 1 lần.
 - **6 giải thưởng:** 1. Ly nhựa · 2. Gấu bông · 3. Móc khóa · 4. Sữa chua · 5. Pana · 6. Bánh ổ size 12.
 - **Bộ quy tắc vận hành đầy đủ** (tỷ lệ trúng, số quà ra trong ngày, khi hết quà, trao quà…): xem [QUY-TAC-VAN-HANH.md](QUY-TAC-VAN-HANH.md). Trong trang Admin có mục **🛡️ Kiểm tra quy tắc** để đối chiếu dữ liệu thật với bộ quy tắc này.
 - Dùng chung backend Google Apps Script của repo `vongquay` (cùng link `/exec`, cùng Google Sheet).
