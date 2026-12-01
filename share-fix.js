@@ -1,11 +1,14 @@
-/* v49: chia sẻ Facebook HOẶC nhập tên + SĐT (1 trong 2) đều hợp lệ để nhân viên trao quà. Bấm chia sẻ là ghi nhận quà ngay (claim share:1).
+/* v50: LƯU LƯỢT ĐUA TREO trên máy khách (localStorage dc_pend): đua xong mà chưa chia sẻ/nhập SĐT thì tải lại/mở lại vẫn hiện màn nhận quà; chia sẻ hoặc nhập SĐT xong mới xóa. Không SĐT + không Facebook: nhập 999 vào ô SĐT, để trống tên.
+   v49: chia sẻ Facebook HOẶC nhập tên + SĐT (1 trong 2) đều hợp lệ để nhân viên trao quà. Bấm chia sẻ là ghi nhận quà ngay (claim share:1).
    v48: caption đổi sang LỜI CỦA KHÁCH chơi (ngôi "mình"), không còn là lời quảng cáo của 9 Sạch.
    v47: ảnh ghép = cọp chạm đích + HÌNH QUÀ (thay bục 1-2-3); caption mới hào hứng (window.DCcap) và HIỂN THỊ trong hộp caption + nút Sao chép (iOS/Facebook bỏ qua text khi chia sẻ ảnh nên trước đây khách không thấy caption). Tên mới THÊM 1K - ĐUA NGAY NHẬN QUÀ.
    v46: KHÔNG gửi link nữa. Nút chia sẻ: (1) máy cho phép -> menu chia sẻ của máy kèm ảnh + caption; (2) khung nhúng (Google Sites) chặn menu chia sẻ -> mở share.html ở THẺ MỚI (không bị khung chặn), ảnh + caption được chuyển sang bằng postMessage, khách bấm nút ở đó để mở menu chia sẻ kèm ảnh; (3) popup bị chặn -> tải ảnh về + sao chép caption.
    v44: ảnh tải về tên duongduaquagiangsinh.jpg. v42: không còn đăng nhập Facebook. Dự phòng: nhập Họ tên + SĐT để nhân viên trao quà (claim như cũ). */
 try{window.CFG=window.CFG||{};window.CFG.FB_APP_ID=''}catch(e){}
+/* v50: bấm là phản hồi NGAY – bỏ trễ chạm, nút lún ngay khi chạm */
+(function(){var t=document.createElement('style');t.textContent='button,.btn,.gbtn,a,input,select,label,[data-a]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active,.btn:active,.gbtn:active{transform:translateY(2px);filter:brightness(.96);transition:none}';document.head.appendChild(t)})();
 /* v34: máy chủ cũ đòi họ tên -> claim không có tên thì tự thêm ten='Khách <4 số cuối>'. */
-(function(){var a0=window.api;if(typeof a0==='function'&&!a0.__v34){window.api=function(a,d){if(a==='claim'&&d&&!d.fbt&&!d.ten&&d.sdt)d=Object.assign({},d,{ten:'Khách '+String(d.sdt).slice(-4)});return a0.call(this,a,d)};window.api.__v34=1}})();
+(function(){var a0=window.api;if(typeof a0==='function'&&!a0.__v34){window.api=function(a,d){if(a==='claim'&&d&&!d.fbt&&!d.ten&&d.sdt&&d.sdt!=='999')d=Object.assign({},d,{ten:'Khách '+String(d.sdt).slice(-4)});return a0.call(this,a,d)};window.api.__v34=1}})();
 (function(){
 var HASH='#9sach #banhsaurieng9sach #duacop #duaquagiangsinh #rinhquacucdinh';
 var FILE='duaquagiangsinh-rinhquacucdinh.jpg';
@@ -14,7 +17,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function loadImg(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
 function cover(x,im,X,Y,W,H){var k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(im,X+(W-w)/2,Y+(H-h)/2,w,h);x.restore()}
 /* caption chia sẻ (dùng chung: share-fix.js, zalo-open.js): viết bằng lời của KHÁCH chơi (ngôi 'mình'), không phải lời của 9 Sạch */
-window.DCcap=function(prize){return '🐯🏆 Mình vừa chơi Đua quà giáng sinh - rinh quà cực đỉnh ở 9 Sạch và cọp của mình về NHẤT, rinh ngay '+prize+' luôn nè! 🎁🎉\nHồi hộp muốn nổ tim, cọp nào đội quà về đích trước là quà đó thuộc về mình thật luôn! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch từ trên 159.000đ là được đua, mọi người thử vận may như mình đi nha! 😍\n'+HASH};
+window.DCcap=function(prize){return '🐯🏆 Mình vừa chơi Đua quà giáng sinh - rinh quà cực đỉnh ở 9 Sạch và cọp của mình về NHẤT, rinh ngay '+prize+' luôn nè! 🎁🎉\nHồi hộp muốn nổ tim, cọp nào đội quà về đích trước là quà đó thuộc về mình thật luôn! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch từ 159.000đ trở lên là được đua, mọi người thử vận may như mình đi nha! 😍\n'+HASH};
 function loadGift(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();if(!/^data:/.test(src))im.crossOrigin='anonymous';im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
 function fitText(x,txt,wt,max,maxW){var s=max;do{x.font=wt+' '+s+'px "Be Vietnam Pro",sans-serif';s-=2}while(s>20&&x.measureText(txt).width>maxW)}
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
@@ -59,18 +62,25 @@ function mkCollage(prize){
 function copyText(t){
  try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);document.execCommand('copy');ta.remove()}catch(e){}
  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
-window.DCclaim=function(r,hd){
+var PK='dc_pend',PI='dc_pend_img';
+function pGet(){try{var p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.r&&p.r.tok&&p.hd&&Date.now()-(p.t||0)<30*864e5)return p}catch(e){}return null}
+function pSet(r,hd){try{localStorage.setItem(PK,JSON.stringify({r:{id:r.id,ten:r.ten,tok:r.tok},hd:hd,t:Date.now()}))}catch(e){}}
+function pClear(){try{localStorage.removeItem(PK);localStorage.removeItem(PI)}catch(e){}}
+function pImg(bl){try{var fr=new FileReader();fr.onload=function(){try{if(pGet())localStorage.setItem(PI,fr.result)}catch(e){}};fr.readAsDataURL(bl)}catch(e){}}
+function pImgGet(){return new Promise(function(ok){try{var u=localStorage.getItem(PI);if(!u)return ok(null);fetch(u).then(function(x){return x.blob()}).then(ok,function(){ok(null)})}catch(e){ok(null)}})}
+window.DCclaim=function(r,hd,restored){
  var rs=$('rs');if(!rs)return;rs.hidden=false;var b=rs.querySelector('.box'),blob=null,
   cap=window.DCcap(r.ten);
+ if(!restored)pSet(r,hd);
  b.innerHTML="<div class='big'>🎉</div><h2>Chúc mừng bạn!</h2><p>Đang chuẩn bị ảnh chiến thắng…</p><h1>"+esc(r.ten)+"</h1>";
- mkCollage(r.ten).then(function(bl){blob=bl;view()});
+ (restored?pImgGet().then(function(x){return x||mkCollage(r.ten)}):mkCollage(r.ten).then(function(bl){if(bl)pImg(bl);return bl})).then(function(bl){blob=bl;view()});
  function view(){
   var u=blob?URL.createObjectURL(blob):'';
   b.innerHTML="<div class='big'>🎉</div><h2>Chúc mừng bạn!</h2>"+(u?"<img src='"+u+"' alt='' style='width:100%;max-width:330px;border-radius:14px'>":"")+"<p>Cọp của bạn đã đội quà về đích</p><h1>"+esc(r.ten)+"</h1><p id='se' class='ge'></p><p id='okm' style='font-weight:800;color:#0a7a2a'></p>"+
    "<button id='sb2' class='btn' type='button' style='background:#1877f2;color:#fff'>📣 CHIA SẺ LÊN FACEBOOK</button>"+
    "<div class='capbox'><div class='caph'>📝 Caption bài đăng (Facebook không tự điền)</div><textarea id='capt' readonly rows='6'></textarea><button id='cpb' class='btn capb' type='button'>📋 SAO CHÉP CAPTION</button><p class='caph2'>Trên Facebook: nhấn giữ ô viết bài → chọn <b>Dán</b> → Đăng.</p></div>"+
    "<button id='tg' class='btn' type='button' style='background:#fff;color:#7a0a1c;border:2px solid #d8132f'>🎁 Nhập tên &amp; SĐT để nhận quà</button>"+
-   "<div id='fm' hidden><div class='fm'><input id='cn' type='text' maxlength='60' placeholder='Họ và tên' autocomplete='name'><input id='cp' type='tel' inputmode='numeric' maxlength='11' placeholder='Số điện thoại' autocomplete='tel'></div><p id='ce' class='ge'></p><button id='cb' class='btn' type='button'>🎁 NHẬN QUÀ</button></div>"+
+   "<div id='fm' hidden><div class='fm'><input id='cn' type='text' maxlength='60' placeholder='Họ và tên (để trống nếu nhập 999)' autocomplete='name'><input id='cp' type='tel' inputmode='numeric' maxlength='11' placeholder='Số điện thoại' autocomplete='tel'></div><p id='ce' class='ge'></p><p class='caph2'>Không có SĐT hoặc Facebook? Nhập <b>999</b> vào ô Số điện thoại và <b>để trống</b> ô Họ và tên.</p><button id='cb' class='btn' type='button'>🎁 NHẬN QUÀ</button></div>"+
    "<button id='sx' class='btn' type='button' style='background:#6b7280;margin-top:8px'>Đóng</button>";
   $('sx').onclick=function(){location.reload()};
   $('sb2').onclick=doShare;
@@ -94,7 +104,7 @@ window.DCclaim=function(r,hd){
   var rd=new FileReader();rd.onload=function(){data=rd.result;send()};rd.readAsDataURL(blob);
   e.textContent='Đã mở trang chia sẻ ở thẻ mới: bấm nút CHIA SẺ LÊN FACEBOOK ở đó. Caption và hashtag đã sao chép sẵn.'}
  var shared=false;
- function mark(){var m=$('okm');if(m)m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';var t=$('tg');if(t)t.hidden=true;var f=$('fm');if(f)f.hidden=true}
+ function mark(){pClear();var m=$('okm');if(m)m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';var t=$('tg');if(t)t.hidden=true;var f=$('fm');if(f)f.hidden=true}
  function doShare(){
   var e=$('se');copyText(cap);
   /* chia sẻ = 1 trong 2 điều kiện hợp lệ: ghi nhận ngay để nhân viên trao quà (không chặn việc mở chia sẻ) */
@@ -108,12 +118,22 @@ window.DCclaim=function(r,hd){
   viaTab()}
  function doClaim(){
   var ten=$('cn').value.trim().replace(/\s+/g,' '),sdt=$('cp').value.replace(/[^0-9]/g,''),e=$('ce'),btn=$('cb');
-  if(ten.length<2){e.textContent='Vui lòng nhập họ tên';return}
-  if(!/^0[0-9]{9}$/.test(sdt)){e.textContent='Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0)';return}
+  var skip=(sdt==='999'&&!ten);
+  if(!skip){
+   if(ten.length<2){e.textContent='Vui lòng nhập họ tên (hoặc nhập 999 vào ô SĐT và để trống tên nếu không có SĐT)';return}
+   if(!/^0[0-9]{9}$/.test(sdt)){e.textContent='Số điện thoại không hợp lệ (10 số, bắt đầu bằng 0). Không có SĐT: nhập 999 và để trống tên.';return}}
   e.textContent='';btn.disabled=true;btn.textContent='⏳ Đang gửi…';
   function okk(){shared=true;mark()}
-  window.api('claim',{ten:ten,sdt:sdt,hd:hd,tok:r.tok}).then(okk).catch(function(x){
+  window.api('claim',skip?{sdt:'999',hd:hd,tok:r.tok}:{ten:ten,sdt:sdt,hd:hd,tok:r.tok}).then(okk).catch(function(x){
    if(/đã nhập thông tin/.test(x.message)){okk();return}
    e.textContent=x.message;btn.disabled=false;btn.textContent='🎁 NHẬN QUÀ'})}
 };
+/* mở lại / tải lại trang: còn lượt treo thì ẩn cổng và hiện lại màn nhận quà */
+(function(){var n=0,tm=setInterval(function(){
+ var p=pGet();if(!p){clearInterval(tm);return}
+ if(++n>200){clearInterval(tm);return}
+ if(!(window.DC&&window.DC.d&&window.DC.d()&&$('rs')))return;
+ clearInterval(tm);
+ var g=$('gate');if(g){window.__gate=1;g.classList.add('out');setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g)},250)}
+ window.DCclaim(p.r,p.hd,true)},150)})();
 })();
