@@ -1,7 +1,14 @@
-/* admin/v41.js – nạp SAU rules.js. (1) Cột "Tỷ lệ thực" ở 🎄 Quà tặng (quà tồn = 0 hiện 0% + lý do). (2) TRAO QUÀ hiện "Đã trao" ngay, lỗi thì hoàn lại. (3) Nút phản hồi nhanh. (4) Poster mới 1810x2560 (tự nhận theo bề rộng ảnh; ảnh cũ thì dùng cách dựng cũ). */
+/* admin/v41.js – nạp SAU rules.js. (1) Cột "Tỷ lệ thực" ở 🎄 Quà tặng (quà tồn = 0 hiện 0% + lý do). (2) TRAO QUÀ hiện "Đã trao" ngay, lỗi thì hoàn lại. (3) Nút phản hồi nhanh. (4) Poster mới 1810x2560 (tự nhận theo bề rộng ảnh; ảnh cũ thì dùng cách dựng cũ). (5) Cảnh báo quà trùng/trống mã (gây lỗi Lưu từ dòng 2 trở đi). */
 (function(){var t=document.createElement('style');t.textContent='button,.btn,.sm,.go,a,input,select,label,[data-a]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{transform:translateY(1px);transition:none}';document.head.appendChild(t)})();
 var _v41VG=vG;
-vG=function(){_v41VG();try{v41Rate()}catch(e){}};
+vG=function(){_v41VG();try{v41Rate()}catch(e){}try{v41Dup()}catch(e){}};
+function v41Dup(){
+ if(!ST||!AD)return;var P=AD.prizes.filter(function(p){return p.store==ST}),seen={},bad=0;
+ P.forEach(function(p){var k=String(p.id==null?'':p.id);if(!k||seen[k])bad++;seen[k]=1});
+ if(!bad)return;var d=document.createElement('div');d.className='warn';
+ d.innerHTML='⚠️ Có '+bad+' quà bị trùng hoặc trống mã nên bấm Lưu ở dòng thứ 2 trở đi không ăn. Hãy dán Code.gs mới vào Apps Script, triển khai phiên bản mới rồi tải lại trang (hệ thống sẽ tự sửa mã).';
+ var v=$('v');v.insertBefore(d,v.firstChild)
+}
 function v41Rate(){
  if(!ST||!AD)return;var tb=document.querySelector('#v .tbl table');if(!tb||tb.getAttribute('data-v41'))return;tb.setAttribute('data-v41','1');
  var P=AD.prizes.filter(function(p){return p.store==ST}),today=AD.today||'',why=P.map(function(p){return rkWhy(p,today)}),W=0,i,rows=tb.rows;
