@@ -22,6 +22,7 @@ Mỗi quy tắc có mã (A1, B1…). Mục **🛡️ Kiểm tra quy tắc** tron
 | C2 | Ô "Tỷ lệ" là **trọng số**. Xác suất thật của một giải = trọng số ÷ tổng trọng số các giải **đang mở**. | Hệ thống |
 | C3 | Giải **đóng** thì 0%, không bao giờ trúng; các giải còn lại tự chia lại. Giải đóng khi: tắt · tỷ lệ 0 · **tồn = 0 (quà thường lẫn VIP, dù tỷ lệ cài bao nhiêu)** · (VIP) ngoài thời gian chạy · (VIP) đủ số trong ngày. | Hệ thống |
 | C4 | Không phải sửa tay tỷ lệ khi một giải hết; muốn đổi mức ưu tiên thì đổi trọng số ở mục 🎄 Quà tặng. | Nhân viên/quản lý |
+| C5 | **Sửa tỷ lệ bắt buộc nhập mã bảo mật** (hỏi mỗi lần lưu): bấm Lưu ở dòng quà khi tỷ lệ đã đổi hoặc khi thêm quà mới; bấm 💾 Lưu quà VIP khi "% nhập vào" đã đổi. Sai mã / Hủy = không lưu. Chỉ đổi số lượng, tên, bật-tắt, VIP, ngày thì không hỏi mã. Mã nằm ở đầu file `admin/pin.js` (`PIN_TYLE`). | Trình duyệt admin (chốt chặn bấm nhầm, chưa phải chặn cứng ở máy chủ) |
 
 ## D. Kho và giữ chỗ
 | Mã | Quy tắc | Ai đảm bảo |
@@ -84,6 +85,7 @@ Chạy lại: `node tests/sim.js` trong repo `vongquay`.
 4. Quà thường không có giới hạn ngày (E3): muốn giới hạn phải tích VIP.
 5. Đổi tỷ lệ/kho không có nhật ký thay đổi.
 6. Xóa dữ liệu trình duyệt / ẩn danh thì mất lượt treo trên máy khách (suất vẫn giữ kho).
+7. Mã bảo mật sửa tỷ lệ (C5) chỉ kiểm ở trình duyệt, mã nằm trong file JS công khai của repo: người rành kỹ thuật vẫn gọi thẳng máy chủ để đổi tỷ lệ được. Muốn chặn cứng phải kiểm mã trong `savePrize` của Code.gs (repo `vongquay`).
 
 ## Còn cần Giang chốt
 - Giải nào tích VIP, giới hạn mấy suất/ngày? Trọng số 6 giải?
