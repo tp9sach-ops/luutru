@@ -48,7 +48,7 @@ function isVip(p){return /vip|đặc biệt|dac biet|giải nhất|giai nhat/i.t
 function riskHtml(L){
  if(!AD)return '<p class=hint>⏳ Đang tải kho quà để phân tích rủi ro…</p>';
  var P=AD.prizes.filter(function(p){return !ST||p.store==ST}),res={},al=[],now=Date.now();
- var HH=H.filter(function(r){return (!ST||r.ch===ST)&&!r.tst});
+ var HH=H.filter(function(r){return !ST||r.ch===ST});
  HH.forEach(function(r){if(r.tt=='Chưa trao'||r.tt=='Chờ nhập thông tin'){var k=r.ch+'|'+r.qua;res[k]=(res[k]||0)+1}});
  var add=function(lv,txt){al.push({lv:lv,t:txt})};
  /* 1. Kho & tỷ lệ cấu hình */
@@ -74,9 +74,9 @@ function riskHtml(L){
  var vp=P.filter(isVip),vw=[];
  vp.forEach(function(p){HH.filter(function(r){return r.ch===p.store&&r.qua===p.ten}).forEach(function(r){vw.push(r)})});
  vw.filter(function(r){return r.tt=='Chưa trao'}).forEach(function(r){add('hi','🔴 Quà VIP "'+r.qua+'" – '+r.ch+' đang CHỜ TRAO (khách '+r.ten+', '+r.t+'): cần kiểm tra và trao sớm.')});
- /* 3. Bất thường */
+ /* 3. Bất thường. Lượt nhập MÃ NHÂN VIÊN (r.nv, không có số hóa đơn do máy in lỗi) không tính vào cảnh báo trùng số hóa đơn */
  var ph={},hdm={},hr={},run={};
- HH.forEach(function(r){var s=String(r.sdt||'').trim();if(/^0\d{9}$/.test(s))(ph[s]=ph[s]||[]).push(r);var h=String(r.hd).toUpperCase();(hdm[h]=hdm[h]||[]).push(r);var k=r.ch+'|'+String(r.t).slice(0,13);hr[k]=(hr[k]||0)+1});
+ HH.forEach(function(r){var s=String(r.sdt||'').trim();if(/^0\d{9}$/.test(s))(ph[s]=ph[s]||[]).push(r);var h=String(r.hd).toUpperCase();if(!r.nv)(hdm[h]=hdm[h]||[]).push(r);var k=r.ch+'|'+String(r.t).slice(0,13);hr[k]=(hr[k]||0)+1});
  Object.keys(ph).forEach(function(s){if(ph[s].length>=3)add(ph[s].length>=5?'hi':'mid',(ph[s].length>=5?'🔴':'🟠')+' SĐT '+s+' tham gia '+ph[s].length+' lượt ('+ph[s].map(function(r){return r.ch}).filter(function(v,i,a){return a.indexOf(v)==i}).join(', ')+').')});
  Object.keys(hdm).forEach(function(h){if(hdm[h].length>1)add('hi','🔴 Số hóa đơn '+h+' xuất hiện '+hdm[h].length+' lần.')});
  Object.keys(hr).forEach(function(k){if(hr[k]>=15)add('mid','🟠 '+k.split('|')[0]+': '+hr[k]+' lượt đua trong 1 giờ ('+k.split('|')[1].slice(11)+'h) – cao bất thường.')});

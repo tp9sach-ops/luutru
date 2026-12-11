@@ -1,11 +1,12 @@
 /* v45 – admin/manual.js (nạp CUỐI CÙNG). Nút "NV xác nhận đã trao" cho lượt còn ở trạng thái "Chờ nhập thông tin"
    (hệ thống lỗi / khách không kịp bấm chia sẻ hoặc nhập SĐT). Bấm -> hiện ô nhập TÊN NHÂN VIÊN -> bấm XÁC NHẬN.
-   Gọi máy chủ 'confirm' kèm manual:1 + nv (cần Code.gs bản v45 trong repo vongquay). Quà bị trừ kho như TRAO QUÀ thường; sheet ghi "<tên NV> (xác nhận thủ công)". */
+   Gọi máy chủ 'confirm' kèm manual:1 + nv (cần Code.gs bản v45 trong repo vongquay). Quà bị trừ kho như TRAO QUÀ thường; sheet ghi "<tên NV> (xác nhận thủ công)".
+   v47: lượt đua do nhân viên nhập MÃ NHÂN VIÊN (máy in bill lỗi, khách thật) hiện nhãn "🔑 Mã NV" để đối soát; vẫn là lượt thật. */
 (function(){var t=document.createElement('style');t.textContent='.mf{margin-top:8px;padding:10px;border:1px dashed #d8132f;border-radius:10px;background:#fff6f6}.mf input{margin:0 0 8px}.mf .go{margin-bottom:6px}';document.head.appendChild(t)})();
 var MOPEN={},_cardM=card;
 card=function(r){
  var h=_cardM(r);
- if(r.tst)h=h.replace('<b>🎁 ','<b>🧪 THỬ (NV) · 🎁 ');
+ if(r.nv)h=h.replace('<b>🎁 ','<b>🔑 Mã NV (không có hóa đơn) · 🎁 ');
  if(r.tt!='Chờ nhập thông tin')return h;
  var sv='';try{sv=localStorage.dc_nv||''}catch(e){}
  var b=MOPEN[r.r]
