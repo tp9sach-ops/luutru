@@ -6,6 +6,8 @@ var _cardM=card,_cfM=cf;
 card=function(r){
  var h=_cardM(r);
  if(r.nv)h=h.replace('<b>🎁 ','<b>🔑 Mã NV (không có hóa đơn) · 🎁 ');
+ /* v53: đua xong là có lượt ngay, khách có thể chưa nhập hóa đơn */
+ if(!r.hd)h=h.replace('Hóa đơn: <b></b>','Hóa đơn: <i>khách chưa nhập</i>');
  if(r.tt!='Chờ nhập thông tin'||!r.hd)return h;
  return h.replace("<div class='rc '>","<div class='rc w'>").replace(/<div class=['"]?hint['"]?><i>[\s\S]*?<\/i><\/div>/,"<button class='go' data-a='cf' data-i='"+r.r+"'>🎁 TRAO QUÀ</button>")
 };

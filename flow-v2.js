@@ -1,4 +1,5 @@
-/* LUỒNG v2: vào trang thấy ngay đường đua + nút BẮT ĐẦU -> đua -> trúng quà -> NHẬP SỐ HÓA ĐƠN -> nhân viên TRAO QUÀ được ngay (chia sẻ là tùy chọn).
+/* v2.3: đua xong gọi 'raced' ghi lượt ngay (admin có nút TRAO QUÀ liền).
+   LUỒNG v2: vào trang thấy ngay đường đua + nút BẮT ĐẦU -> đua -> trúng quà -> NHẬP SỐ HÓA ĐƠN -> nhân viên TRAO QUÀ được ngay (chia sẻ là tùy chọn).
    v2.1: lấy sẵn kết quả đua trước khi bấm để bấm BẮT ĐẦU là chạy ngay.
    Cần Apps Script có thêm tệp FlowV2.gs (repo vongquay): lệnh 'racetry', 'bill', và 'pub' trả hdSau:true.
    Máy chủ CHƯA triển khai bản mới (không có cờ hdSau) -> tự quay về cổng cũ (nhập hóa đơn trước), game không bị hỏng.
@@ -95,7 +96,17 @@ function billForm(r){
    msg.textContent=x.message;bt.disabled=false;
    if(/quá hạn|vừa hết/.test(x.message)){wClear();bt.textContent='🔄 ĐUA LẠI';bt.onclick=function(){location.reload()}}
    else bt.textContent='✅ XÁC NHẬN'})}
- bt.onclick=send;inp.onkeydown=function(e){if(e.key==='Enter')bt.click()}}
+ bt.onclick=send;inp.onkeydown=function(e){if(e.key==='Enter')bt.click()}
+ raced(r,msg,bt)}
+/* v2.3: ĐUA XONG LÀ GHI LƯỢT NGAY (lệnh 'raced', FlowV2.gs v53) -> admin có nút TRAO QUÀ liền; hóa đơn + chia sẻ chỉ bổ sung thông tin.
+   Tự thử lại khi mạng yếu; máy chủ chưa có lệnh thì bỏ qua (lượt sẽ ghi lúc nhập hóa đơn như cũ). */
+function raced(r,msg,bt){
+ var k='dc_rc';try{if(localStorage.getItem(k)===r.tok)return}catch(e){}
+ var n=0;(function go(){window.api('raced',{tok:r.tok}).then(function(){try{localStorage.setItem(k,r.tok)}catch(e){}}).catch(function(x){
+  var m=String(x&&x.message||'');
+  if(/Yêu cầu không hợp lệ/.test(m))return;
+  if(/quá hạn|vừa hết/.test(m)){wClear();msg.textContent=m;bt.disabled=false;bt.textContent='🔄 ĐUA LẠI';bt.onclick=function(){location.reload()};return}
+  if(++n<8)setTimeout(go,Math.min(8000,1500*n))})})()}
 /* màn chia sẻ giữ nguyên, nhưng báo sẵn là đã ghi nhận quà: không bắt chia sẻ hay nhập SĐT */
 function done(){var box=$('rs').querySelector('.box'),n=0,t=setInterval(function(){
  var m=$('okm');if(++n>300)clearInterval(t);if(!m||!box.contains(m))return;clearInterval(t);
