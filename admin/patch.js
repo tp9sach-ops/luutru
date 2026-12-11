@@ -48,7 +48,7 @@ function isVip(p){return /vip|đặc biệt|dac biet|giải nhất|giai nhat/i.t
 function riskHtml(L){
  if(!AD)return '<p class=hint>⏳ Đang tải kho quà để phân tích rủi ro…</p>';
  var P=AD.prizes.filter(function(p){return !ST||p.store==ST}),res={},al=[],now=Date.now();
- var HH=H.filter(function(r){return !ST||r.ch===ST});
+ var HH=H.filter(function(r){return (!ST||r.ch===ST)&&!r.tst});
  HH.forEach(function(r){if(r.tt=='Chưa trao'||r.tt=='Chờ nhập thông tin'){var k=r.ch+'|'+r.qua;res[k]=(res[k]||0)+1}});
  var add=function(lv,txt){al.push({lv:lv,t:txt})};
  /* 1. Kho & tỷ lệ cấu hình */
