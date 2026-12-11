@@ -1,4 +1,5 @@
-/* LUỒNG v2: vào trang thấy ngay đường đua + nút BẮT ĐẦU -> đua -> trúng quà -> NHẬP SỐ HÓA ĐƠN -> màn chia sẻ (share-fix.js, giữ nguyên).
+/* LUỒNG v2: vào trang thấy ngay đường đua + nút BẮT ĐẦU -> đua -> trúng quà -> NHẬP SỐ HÓA ĐƠN -> nhân viên TRAO QUÀ được ngay (chia sẻ là tùy chọn).
+   v2.1: lấy sẵn kết quả đua trước khi bấm để bấm BẮT ĐẦU là chạy ngay.
    Cần Apps Script có thêm tệp FlowV2.gs (repo vongquay): lệnh 'racetry', 'bill', và 'pub' trả hdSau:true.
    Máy chủ CHƯA triển khai bản mới (không có cờ hdSau) -> tự quay về cổng cũ (nhập hóa đơn trước), game không bị hỏng.
    Nạp SAU share-fix.js. Không sửa game.js: đổi lệnh 'race' thành 'racetry' qua window.api. */
@@ -44,8 +45,14 @@ function adopt(){
 function legacy(){if(mode!=='wait')return;mode='legacy';root.classList.remove('v2');b.remove()}
 
 var api0=window.api;
+/* lấy sẵn lượt đua (máy chủ chưa ghi gì) -> bấm là chạy ngay, không phải chờ mạng */
+var pre=null;
+function prefetch(s){
+ if(pre&&pre.s===s&&Date.now()-pre.t<120000)return;
+ var x=pre={s:s,t:Date.now(),bad:false};x.p=api0('racetry',{store:s});x.p.catch(function(){x.bad=true})}
 window.api=function(a,d){
- if(a==='race'&&d&&d.hd===PH)return api0('racetry',{store:d.store});
+ if(a==='race'&&d&&d.hd===PH){var x=pre;pre=null;var fresh=function(){return api0('racetry',{store:d.store})};
+  return x&&x.s===d.store&&!x.bad&&Date.now()-x.t<300000?x.p.catch(fresh):fresh()}
  var p=api0.apply(this,arguments);
  if(a==='pub')p=p.then(function(x){if(x&&x.hdSau)adopt();else legacy();return x});
  return p};
@@ -60,9 +67,11 @@ b.onclick=function(){
  if(mode!=='v2'||!data()){er('Đang tải dữ liệu, vui lòng đợi vài giây rồi bấm lại');return}
  var s=store();
  if(!s){er(LK?'Link cửa hàng không đúng hoặc cửa hàng chưa mở, vui lòng báo nhân viên':'Vui lòng chọn cửa hàng ở ô bên dưới (gõ tên rồi bấm vào tên cửa hàng)');return}
+ var d=data();if(!(((d.prizes||{})[s]||[]).length||(d.unk&&d.unk[s]))){er('Cửa hàng này đã hết quà, xin lỗi bạn');return}
  er('');starting=true;b.disabled=true;b.textContent='⏳ Đang vào đua…';
  function restore(){starting=false;b.disabled=false;b.textContent='🏁 BẮT ĐẦU ĐUA!'}
- window.DC.pick(s);
+ var cur='';try{cur=localStorage.getItem('dc_st')}catch(e){}
+ if(cur!==s)window.DC.pick(s);/* đã chọn rồi thì không dựng lại cảnh 3D */
  window.DC.start(PH,function(m){restore();if(m){er(m);return}autoGo()})};
 
 /* ===== Bước nhập số hóa đơn sau khi trúng quà ===== */
@@ -77,16 +86,27 @@ function billForm(r){
  function send(){
   var hd=inp.value.trim();if(!hd){msg.textContent='Vui lòng nhập số hóa đơn';return}
   msg.textContent='';bt.disabled=true;bt.textContent='⏳ Đang kiểm tra hóa đơn…';
-  window.api('bill',{tok:r.tok,hd:hd}).then(function(){wClear();window.__dcHd=hd;claim(r,hd)}).catch(function(x){
+  window.api('bill',{tok:r.tok,hd:hd}).then(function(x){
+   if(x&&x.trao)return;
+   /* máy chủ bản cũ: ghi nhận ngay như khách không để SĐT để hiện nút TRAO QUÀ */
+   return window.api('claim',{sdt:'999',hd:hd,tok:r.tok}).catch(function(e){if(!/đã nhập thông tin/.test(e.message))throw e})
+  }).then(function(){wClear();try{localStorage.setItem('dc_ok',r.tok)}catch(e){}window.__dcHd=hd;claim(r,hd);done()}).catch(function(x){
    msg.textContent=x.message;bt.disabled=false;
    if(/quá hạn|vừa hết/.test(x.message)){wClear();bt.textContent='🔄 ĐUA LẠI';bt.onclick=function(){location.reload()}}
    else bt.textContent='✅ XÁC NHẬN'})}
  bt.onclick=send;inp.onkeydown=function(e){if(e.key==='Enter')bt.click()}}
-window.DCclaim=function(r,hd){if(hd===PH)return billForm(r);return claim.apply(this,arguments)};
+/* màn chia sẻ giữ nguyên, nhưng báo sẵn là đã ghi nhận quà: không bắt chia sẻ hay nhập SĐT */
+function done(){var box=$('rs').querySelector('.box'),n=0,t=setInterval(function(){
+ var m=$('okm');if(++n>300)clearInterval(t);if(!m||!box.contains(m))return;clearInterval(t);
+ m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';
+ ['tg','fm'].forEach(function(i){var e=$(i);if(e)e.hidden=true});
+ try{localStorage.removeItem('dc_pend');localStorage.removeItem('dc_pend_img');localStorage.removeItem('dc_pend_sh')}catch(e){}},100)}
+window.DCclaim=function(r,hd){if(hd===PH)return billForm(r);var v=claim.apply(this,arguments);try{if(r&&localStorage.getItem('dc_ok')===r.tok)done()}catch(e){}return v};
 
 setInterval(function(){
  if(mode!=='v2')return;
  var em=$('empty'),rs=$('rs');
+ if(data()&&!starting&&rs.hidden&&!document.body.classList.contains('racing')&&!wGet()){var s=store();if(s)prefetch(s)}
  b.hidden=!starting&&(document.body.classList.contains('racing')||(em&&!em.hidden)||(rs&&!rs.hidden));
  /* tải lại trang khi đã đua xong mà chưa nhập hóa đơn: hiện lại ô nhập, đúng quà đã trúng */
  if(!restored&&data()&&!starting){restored=true;var w=wGet(),pend=null;try{pend=localStorage.getItem('dc_pend')}catch(e){}if(w&&!pend)billForm(w.r)}
