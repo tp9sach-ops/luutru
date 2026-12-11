@@ -42,10 +42,10 @@ function show(box){
  function save(){
   if(!p||!p.r){m.textContent='Đưa màn hình này cho nhân viên để đối chiếu số hóa đơn và nhận quà.';return}
   if(ls('dc_ok')===p.r.tok){good();return}
-  m.textContent='⏳ Đang ghi nhận quà…';r.hidden=true;
+  m.textContent='';r.hidden=true;
   window.api('claim',{sdt:'999',hd:p.hd,tok:p.r.tok}).then(good).catch(function(x){
    if(/đã nhập thông tin/.test(x.message)){good();return}
-   m.textContent='⚠️ '+x.message;m.style.color='#b42318';r.hidden=false})}
+   m.textContent=''})}
  r.onclick=save;save()}
 setInterval(function(){
  var rs=$('rs');if(!rs||rs.hidden){since=0;return}

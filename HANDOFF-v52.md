@@ -29,3 +29,24 @@ Repo: tp9sach-ops/luutru (front + admin, chạy ở duacop.vercel.app). Backend 
 ## Quy ước
 - Mỗi lần sửa file JS phải tăng `?v=` trong index.html / admin/index.html.
 - Không sửa game.js; vá bằng file nạp sau.
+
+---
+# HANDOFF v53 – Nút TRAO QUÀ bắt buộc trên màn hình khách (11/12/2026 ~18h)
+
+Yêu cầu người dùng: bỏ lỗi "Đang ghi nhận quà", chia sẻ xong không được mất nút trao quà, đua xong BẮT BUỘC có nút trao quà.
+
+## Đã làm
+- luutru/trao-btn.js (mới, nạp CUỐI index.html `trao-btn.js?v=1`): khi #rs hiện + có lượt (window.__dcCur, hd khác '__HD_SAU__', không phải ô nhập hóa đơn #bh) → gắn khối #ntb ngay dưới h1: nút "🎁 TRAO QUÀ (nhân viên bấm)" → ô Mã nhân viên → "✅ XÁC NHẬN ĐÃ TRAO" → `api('nvtrao',{tok,hd,ma})`. Thành công → "✅ ĐÃ TRAO QUÀ – Hóa đơn …", nhớ token trong localStorage `dc_trao`, xóa dc_pend/dc_wait. Interval 300ms tự gắn lại nếu màn bị vẽ lại (sau chia sẻ, ảnh ghép xong muộn, gate-fix chống treo). Máy chủ chưa có lệnh → báo "Máy chủ chưa cập nhật (FlowV2.gs)…".
+- share-fix.js v53 (`?v=53`): không còn hiện "⏳ Đang ghi nhận quà…" và thông báo lỗi khi gửi claim thất bại (vẫn gửi ngầm); ghi window.__dcCur + localStorage dc_cur ở đầu DCclaim.
+- gate-fix.js (`?v=3`): màn chống treo không hiện "Đang ghi nhận"/lỗi.
+- vongquay/FlowV2.gs: thêm `API.nvtrao` – kiểm mã = nvCode() (CauHinh MaNV), tìm dòng theo token (cột K) + hóa đơn, đã trao thì trả {da:1}, kiểm kho, trừ SoLuong 1, tên trống thì ghi 'Khách không SĐT'/'999', ghi 'Đã trao' | 'NV tại quầy (màn hình khách)' | thời gian, bump().
+- Đã thử bằng Playwright với máy chủ giả lập: nút hiện sau khi đua, còn sau khi chia sẻ, mã sai báo lỗi, mã đúng hiện ĐÃ TRAO. Chưa thử Apps Script thật/iPhone thật.
+
+## BẮT BUỘC người dùng làm
+1. Apps Script: mở FlowV2.gs mới nhất (repo vongquay) → dán đè toàn bộ vào tệp FlowV2 → Lưu → Triển khai → Quản lý triển khai → Sửa → Phiên bản mới → Triển khai.
+2. Sheet CauHinh có dòng Khoa=MaNV, GiaTri=<mã nhân viên> (mã này cũng là "hóa đơn" lượt đua thử của NV). Báo mã cho nhân viên quầy.
+3. Vercel đã deploy commit mới → tải lại trang game.
+
+## Lưu ý
+- Ai biết MaNV đều trao được trên máy khách; nên đổi mã định kỳ.
+- Admin vẫn trao được như cũ (manual.js v51).

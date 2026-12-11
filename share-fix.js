@@ -1,4 +1,5 @@
-/* v52: bỏ fetch keepalive (iPhone gửi không được -> kẹt 'Đang ghi nhận quà…' rồi báo 'Chưa ghi nhận'): gửi claim bằng window.api + beacon khi trang bị ẩn; lượt đã ghi nhận (dc_ok) không gửi lại; hết lượt thử thì báo đưa nhân viên trao theo số hóa đơn.
+/* v53: bỏ dòng 'Đang ghi nhận quà…'; lưu lượt hiện tại (window.__dcCur / dc_cur) cho nút TRAO QUÀ trên màn khách (trao-btn.js).
+   v52: bỏ fetch keepalive (iPhone gửi không được -> kẹt 'Đang ghi nhận quà…' rồi báo 'Chưa ghi nhận'): gửi claim bằng window.api + beacon khi trang bị ẩn; lượt đã ghi nhận (dc_ok) không gửi lại; hết lượt thử thì báo đưa nhân viên trao theo số hóa đơn.
    v51: sửa lỗi đã bấm CHIA SẺ nhưng admin không hiện nút TRAO QUÀ (claim share bị hủy khi chuyển app/mất mạng, lỗi bị nuốt): gửi keepalive + tự thử lại + nhớ cờ dc_pend_sh.
    v50: LƯU LƯỢT ĐUA TREO trên máy khách (localStorage dc_pend): đua xong mà chưa chia sẻ/nhập SĐT thì tải lại/mở lại vẫn hiện màn nhận quà; chia sẻ hoặc nhập SĐT xong mới xóa. Không SĐT + không Facebook: nhập 999 vào ô SĐT, để trống tên.
    v49: chia sẻ Facebook HOẶC nhập tên + SĐT (1 trong 2) đều hợp lệ để nhân viên trao quà. Bấm chia sẻ là ghi nhận quà ngay (claim share:1).
@@ -71,7 +72,9 @@ function pClear(){try{localStorage.removeItem(PK);localStorage.removeItem(PI);lo
 function pImg(bl){try{var fr=new FileReader();fr.onload=function(){try{if(pGet())localStorage.setItem(PI,fr.result)}catch(e){}};fr.readAsDataURL(bl)}catch(e){}}
 function pImgGet(){return new Promise(function(ok){try{var u=localStorage.getItem(PI);if(!u)return ok(null);fetch(u).then(function(x){return x.blob()}).then(ok,function(){ok(null)})}catch(e){ok(null)}})}
 window.DCclaim=function(r,hd,restored){
- var rs=$('rs');if(!rs)return;rs.hidden=false;var b=rs.querySelector('.box'),blob=null,
+ var rs=$('rs');if(!rs)return;rs.hidden=false;
+ /* v53: nhớ lượt đang hiện để trao-btn.js gắn nút TRAO QUÀ */
+ window.__dcCur={r:{id:r.id,ten:r.ten,tok:r.tok},hd:hd};try{localStorage.setItem('dc_cur',JSON.stringify(window.__dcCur))}catch(x){}var b=rs.querySelector('.box'),blob=null,
   cap=window.DCcap(r.ten);
  if(!restored)pSet(r,hd);
  b.innerHTML="<div class='big'>🎉</div><h2>Chúc mừng bạn!</h2><p>Đang chuẩn bị ảnh chiến thắng…</p><h1>"+esc(r.ten)+"</h1>";
@@ -114,7 +117,7 @@ window.DCclaim=function(r,hd,restored){
  function setM(t,c){var m=$('okm');if(m){m.textContent=t;m.style.color=c||'#0a7a2a'}}
  function syncShare(){
   if(done||syncing)return;syncing=1;tries++;
-  setM('⏳ Đang ghi nhận quà…','#8a5a00');
+  /* v53: không hiện 'Đang ghi nhận quà…' nữa – nút TRAO QUÀ (trao-btn.js) luôn có sẵn, không phụ thuộc lệnh này */
   /* v52: gửi bằng window.api (fetch thường, như lệnh đua). Bản v51 dùng fetch keepalive: iPhone (Safari/Zalo) không gửi được qua chuyển hướng của Apps Script -> 8 lần đều lỗi, khách thấy "Chưa ghi nhận được quà". */
   var fin=false,tm=setTimeout(function(){if(!fin){fin=true;syncing=0;again()}},25000);
   window.api('claim',{share:1,hd:hd,tok:r.tok}).then(function(){if(fin)return;fin=true;clearTimeout(tm);syncing=0;mark()},function(x){
@@ -125,7 +128,7 @@ window.DCclaim=function(r,hd,restored){
  function beacon(){try{if(!done&&shared&&navigator.sendBeacon)navigator.sendBeacon(window.CFG.API,new Blob([JSON.stringify({a:'claim',share:1,hd:hd,tok:r.tok})],{type:'text/plain'}))}catch(x){}}
  function again(){
   if(done)return;
-  if(tries>=8){shared=false;setM('Đưa màn hình này cho nhân viên: nhân viên đối chiếu số hóa đơn '+hd+' và trao quà ngay trên trang admin.','#8a5a00');return}
+  if(tries>=8){shared=false;setM('','');return}
   setTimeout(syncShare,Math.min(8000,1500*tries))}
  document.addEventListener('visibilitychange',function(){if(document.hidden){beacon();return}if(!done&&shared){tries=Math.min(tries,5);syncShare()}});
  window.addEventListener('online',function(){if(!done&&shared){tries=Math.min(tries,5);syncShare()}});
