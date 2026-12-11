@@ -1,4 +1,5 @@
-/* v50: LƯU LƯỢT ĐUA TREO trên máy khách (localStorage dc_pend): đua xong mà chưa chia sẻ/nhập SĐT thì tải lại/mở lại vẫn hiện màn nhận quà; chia sẻ hoặc nhập SĐT xong mới xóa. Không SĐT + không Facebook: nhập 999 vào ô SĐT, để trống tên.
+/* v51: sửa lỗi đã bấm CHIA SẺ nhưng admin không hiện nút TRAO QUÀ (claim share bị hủy khi chuyển app/mất mạng, lỗi bị nuốt): gửi keepalive + tự thử lại + nhớ cờ dc_pend_sh.
+   v50: LƯU LƯỢT ĐUA TREO trên máy khách (localStorage dc_pend): đua xong mà chưa chia sẻ/nhập SĐT thì tải lại/mở lại vẫn hiện màn nhận quà; chia sẻ hoặc nhập SĐT xong mới xóa. Không SĐT + không Facebook: nhập 999 vào ô SĐT, để trống tên.
    v49: chia sẻ Facebook HOẶC nhập tên + SĐT (1 trong 2) đều hợp lệ để nhân viên trao quà. Bấm chia sẻ là ghi nhận quà ngay (claim share:1).
    v48: caption đổi sang LỜI CỦA KHÁCH chơi (ngôi "mình"), không còn là lời quảng cáo của 9 Sạch.
    v47: ảnh ghép = cọp chạm đích + HÌNH QUÀ (thay bục 1-2-3); caption mới hào hứng (window.DCcap) và HIỂN THỊ trong hộp caption + nút Sao chép (iOS/Facebook bỏ qua text khi chia sẻ ảnh nên trước đây khách không thấy caption). Tên mới THÊM 1K - ĐUA NGAY NHẬN QUÀ.
@@ -65,7 +66,7 @@ function copyText(t){
 var PK='dc_pend',PI='dc_pend_img';
 function pGet(){try{var p=JSON.parse(localStorage.getItem(PK)||'null');if(p&&p.r&&p.r.tok&&p.hd&&Date.now()-(p.t||0)<30*864e5)return p}catch(e){}return null}
 function pSet(r,hd){try{localStorage.setItem(PK,JSON.stringify({r:{id:r.id,ten:r.ten,tok:r.tok},hd:hd,t:Date.now()}))}catch(e){}}
-function pClear(){try{localStorage.removeItem(PK);localStorage.removeItem(PI)}catch(e){}}
+function pClear(){try{localStorage.removeItem(PK);localStorage.removeItem(PI);localStorage.removeItem('dc_pend_sh')}catch(e){}}
 function pImg(bl){try{var fr=new FileReader();fr.onload=function(){try{if(pGet())localStorage.setItem(PI,fr.result)}catch(e){}};fr.readAsDataURL(bl)}catch(e){}}
 function pImgGet(){return new Promise(function(ok){try{var u=localStorage.getItem(PI);if(!u)return ok(null);fetch(u).then(function(x){return x.blob()}).then(ok,function(){ok(null)})}catch(e){ok(null)}})}
 window.DCclaim=function(r,hd,restored){
@@ -87,7 +88,8 @@ window.DCclaim=function(r,hd,restored){
   try{$('capt').value=cap}catch(x){}
   $('cpb').onclick=function(){copyText(cap);try{$('capt').focus();$('capt').select();$('capt').setSelectionRange(0,cap.length)}catch(x){}$('cpb').textContent='✅ ĐÃ SAO CHÉP – dán vào bài đăng'}
   $('tg').onclick=function(){$('fm').hidden=!$('fm').hidden};
-  $('cb').onclick=doClaim}
+  $('cb').onclick=doClaim;
+  if(done)mark()}
  /* dự phòng cuối: tải ảnh + sao chép caption, khách tự đăng */
  function viaSave(){
   var e=$('se');
@@ -103,12 +105,31 @@ window.DCclaim=function(r,hd,restored){
   window.addEventListener('message',function(ev){if(ev.source===w&&ev.data&&ev.data.t==='dcshare-ready'){ready=true;send()}});
   var rd=new FileReader();rd.onload=function(){data=rd.result;send()};rd.readAsDataURL(blob);
   e.textContent='Đã mở trang chia sẻ ở thẻ mới: bấm nút CHIA SẺ LÊN FACEBOOK ở đó. Caption và hashtag đã sao chép sẵn.'}
- var shared=false;
- function mark(){pClear();var m=$('okm');if(m)m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';var t=$('tg');if(t)t.hidden=true;var f=$('fm');if(f)f.hidden=true}
+ var shared=false,done=false,syncing=0,tries=0;
+ /* v51: GHI NHẬN CHIA SẺ BỀN VỮNG. Trước đây claim gửi 1 lần, mất kết nối/chuyển sang app Facebook là bị hủy và bị nuốt lỗi -> admin kẹt 'Chờ nhập thông tin', không có nút Trao quà.
+    Nay: fetch keepalive (vẫn gửi khi trang bị ẩn), tự thử lại tối đa 8 lần, nhớ cờ dc_pend_sh để mở lại trang vẫn gửi tiếp, gửi lại khi quay về trang/có mạng, báo rõ trạng thái cho khách. */
+ function setM(t,c){var m=$('okm');if(m){m.textContent=t;m.style.color=c||'#0a7a2a'}}
+ function syncShare(){
+  if(done||syncing)return;syncing=1;tries++;
+  setM('⏳ Đang ghi nhận quà…','#8a5a00');
+  var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000);
+  fetch(window.CFG.API,{method:'POST',keepalive:true,signal:ac?ac.signal:undefined,body:JSON.stringify({a:'claim',share:1,hd:hd,tok:r.tok})})
+   .then(function(x){return x.json()})
+   .then(function(j){clearTimeout(tm);syncing=0;
+    if(j&&(j.ok||/đã nhập thông tin/.test(String(j.m||'')))){mark();return}
+    again()})
+   .catch(function(){clearTimeout(tm);syncing=0;again()})}
+ function again(){
+  if(done)return;
+  if(tries>=8){shared=false;setM('⚠️ Chưa ghi nhận được quà (mạng yếu). Bấm CHIA SẺ lại, hoặc nhập tên & SĐT bên dưới để nhận quà.','#b42318');return}
+  setTimeout(syncShare,Math.min(8000,1500*tries))}
+ document.addEventListener('visibilitychange',function(){if(!done&&shared&&!document.hidden){tries=Math.min(tries,5);syncShare()}});
+ window.addEventListener('online',function(){if(!done&&shared){tries=Math.min(tries,5);syncShare()}});
+ function mark(){done=true;pClear();var m=$('okm');if(m)m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';var t=$('tg');if(t)t.hidden=true;var f=$('fm');if(f)f.hidden=true}
  function doShare(){
   var e=$('se');copyText(cap);
   /* chia sẻ = 1 trong 2 điều kiện hợp lệ: ghi nhận ngay để nhân viên trao quà (không chặn việc mở chia sẻ) */
-  if(!shared){shared=true;window.api('claim',{share:1,hd:hd,tok:r.tok}).then(mark).catch(function(x){if(x&&/đã nhập thông tin/.test(x.message)){mark();return}shared=false})}
+  if(!shared){shared=true;try{localStorage.setItem('dc_pend_sh','1')}catch(x){}syncShare()}
   var f=null,can=false;
   try{if(blob)f=new File([blob],FILE,{type:'image/jpeg'})}catch(x){}
   try{can=!!(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(x){}
@@ -127,6 +148,7 @@ window.DCclaim=function(r,hd,restored){
   window.api('claim',skip?{sdt:'999',hd:hd,tok:r.tok}:{ten:ten,sdt:sdt,hd:hd,tok:r.tok}).then(okk).catch(function(x){
    if(/đã nhập thông tin/.test(x.message)){okk();return}
    e.textContent=x.message;btn.disabled=false;btn.textContent='🎁 NHẬN QUÀ'})}
+ try{if(localStorage.getItem('dc_pend_sh')==='1'){shared=true;tries=0;syncShare()}}catch(x){}
 };
 /* mở lại / tải lại trang: còn lượt treo thì ẩn cổng và hiện lại màn nhận quà */
 (function(){var n=0,tm=setInterval(function(){
