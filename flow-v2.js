@@ -89,7 +89,8 @@ function billForm(r){
   window.api('bill',{tok:r.tok,hd:hd}).then(function(x){
    if(x&&x.trao)return;
    /* máy chủ bản cũ: ghi nhận ngay như khách không để SĐT để hiện nút TRAO QUÀ */
-   return window.api('claim',{sdt:'999',hd:hd,tok:r.tok}).catch(function(e){if(!/đã nhập thông tin/.test(e.message))throw e})
+   /* v2.2: hóa đơn đã ghi vào sheet rồi -> admin luôn có nút TRAO QUÀ; lệnh phụ này lỗi mạng cũng không chặn khách */
+   return window.api('claim',{sdt:'999',hd:hd,tok:r.tok}).catch(function(){})
   }).then(function(){wClear();try{localStorage.setItem('dc_ok',r.tok)}catch(e){}window.__dcHd=hd;claim(r,hd);done()}).catch(function(x){
    msg.textContent=x.message;bt.disabled=false;
    if(/quá hạn|vừa hết/.test(x.message)){wClear();bt.textContent='🔄 ĐUA LẠI';bt.onclick=function(){location.reload()}}

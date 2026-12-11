@@ -1,4 +1,5 @@
-/* v51: sửa lỗi đã bấm CHIA SẺ nhưng admin không hiện nút TRAO QUÀ (claim share bị hủy khi chuyển app/mất mạng, lỗi bị nuốt): gửi keepalive + tự thử lại + nhớ cờ dc_pend_sh.
+/* v52: bỏ fetch keepalive (iPhone gửi không được -> kẹt 'Đang ghi nhận quà…' rồi báo 'Chưa ghi nhận'): gửi claim bằng window.api + beacon khi trang bị ẩn; lượt đã ghi nhận (dc_ok) không gửi lại; hết lượt thử thì báo đưa nhân viên trao theo số hóa đơn.
+   v51: sửa lỗi đã bấm CHIA SẺ nhưng admin không hiện nút TRAO QUÀ (claim share bị hủy khi chuyển app/mất mạng, lỗi bị nuốt): gửi keepalive + tự thử lại + nhớ cờ dc_pend_sh.
    v50: LƯU LƯỢT ĐUA TREO trên máy khách (localStorage dc_pend): đua xong mà chưa chia sẻ/nhập SĐT thì tải lại/mở lại vẫn hiện màn nhận quà; chia sẻ hoặc nhập SĐT xong mới xóa. Không SĐT + không Facebook: nhập 999 vào ô SĐT, để trống tên.
    v49: chia sẻ Facebook HOẶC nhập tên + SĐT (1 trong 2) đều hợp lệ để nhân viên trao quà. Bấm chia sẻ là ghi nhận quà ngay (claim share:1).
    v48: caption đổi sang LỜI CỦA KHÁCH chơi (ngôi "mình"), không còn là lời quảng cáo của 9 Sạch.
@@ -106,24 +107,27 @@ window.DCclaim=function(r,hd,restored){
   var rd=new FileReader();rd.onload=function(){data=rd.result;send()};rd.readAsDataURL(blob);
   e.textContent='Đã mở trang chia sẻ ở thẻ mới: bấm nút CHIA SẺ LÊN FACEBOOK ở đó. Caption và hashtag đã sao chép sẵn.'}
  var shared=false,done=false,syncing=0,tries=0;
+ /* v52: lượt đã ghi nhận (nhập hóa đơn ở luồng v2 / đã claim) -> bấm chia sẻ chỉ để chia sẻ, không gửi lại, không đổi thông báo */
+ try{if(localStorage.getItem('dc_ok')===r.tok)done=true}catch(x){}
  /* v51: GHI NHẬN CHIA SẺ BỀN VỮNG. Trước đây claim gửi 1 lần, mất kết nối/chuyển sang app Facebook là bị hủy và bị nuốt lỗi -> admin kẹt 'Chờ nhập thông tin', không có nút Trao quà.
     Nay: fetch keepalive (vẫn gửi khi trang bị ẩn), tự thử lại tối đa 8 lần, nhớ cờ dc_pend_sh để mở lại trang vẫn gửi tiếp, gửi lại khi quay về trang/có mạng, báo rõ trạng thái cho khách. */
  function setM(t,c){var m=$('okm');if(m){m.textContent=t;m.style.color=c||'#0a7a2a'}}
  function syncShare(){
   if(done||syncing)return;syncing=1;tries++;
   setM('⏳ Đang ghi nhận quà…','#8a5a00');
-  var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000);
-  fetch(window.CFG.API,{method:'POST',keepalive:true,signal:ac?ac.signal:undefined,body:JSON.stringify({a:'claim',share:1,hd:hd,tok:r.tok})})
-   .then(function(x){return x.json()})
-   .then(function(j){clearTimeout(tm);syncing=0;
-    if(j&&(j.ok||/đã nhập thông tin/.test(String(j.m||'')))){mark();return}
-    again()})
-   .catch(function(){clearTimeout(tm);syncing=0;again()})}
+  /* v52: gửi bằng window.api (fetch thường, như lệnh đua). Bản v51 dùng fetch keepalive: iPhone (Safari/Zalo) không gửi được qua chuyển hướng của Apps Script -> 8 lần đều lỗi, khách thấy "Chưa ghi nhận được quà". */
+  var fin=false,tm=setTimeout(function(){if(!fin){fin=true;syncing=0;again()}},25000);
+  window.api('claim',{share:1,hd:hd,tok:r.tok}).then(function(){if(fin)return;fin=true;clearTimeout(tm);syncing=0;mark()},function(x){
+   if(fin)return;fin=true;clearTimeout(tm);syncing=0;
+   if(/đã nhập thông tin/.test(String(x&&x.message||''))){mark();return}
+   again()})}
+ /* trang bị ẩn (chuyển sang app Facebook): gửi kèm 1 bản beacon, máy chủ vẫn nhận dù trang bị treo */
+ function beacon(){try{if(!done&&shared&&navigator.sendBeacon)navigator.sendBeacon(window.CFG.API,new Blob([JSON.stringify({a:'claim',share:1,hd:hd,tok:r.tok})],{type:'text/plain'}))}catch(x){}}
  function again(){
   if(done)return;
-  if(tries>=8){shared=false;setM('⚠️ Chưa ghi nhận được quà (mạng yếu). Bấm CHIA SẺ lại, hoặc nhập tên & SĐT bên dưới để nhận quà.','#b42318');return}
+  if(tries>=8){shared=false;setM('Đưa màn hình này cho nhân viên: nhân viên đối chiếu số hóa đơn '+hd+' và trao quà ngay trên trang admin.','#8a5a00');return}
   setTimeout(syncShare,Math.min(8000,1500*tries))}
- document.addEventListener('visibilitychange',function(){if(!done&&shared&&!document.hidden){tries=Math.min(tries,5);syncShare()}});
+ document.addEventListener('visibilitychange',function(){if(document.hidden){beacon();return}if(!done&&shared){tries=Math.min(tries,5);syncShare()}});
  window.addEventListener('online',function(){if(!done&&shared){tries=Math.min(tries,5);syncShare()}});
  function mark(){done=true;pClear();var m=$('okm');if(m)m.textContent='✅ Đã ghi nhận quà! Đưa màn hình này cho nhân viên để nhận quà.';var t=$('tg');if(t)t.hidden=true;var f=$('fm');if(f)f.hidden=true}
  function doShare(){
