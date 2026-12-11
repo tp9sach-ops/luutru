@@ -5,6 +5,7 @@
 var MOPEN={},_cardM=card;
 card=function(r){
  var h=_cardM(r);
+ if(r.tst)h=h.replace('<b>🎁 ','<b>🧪 THỬ (NV) · 🎁 ');
  if(r.tt!='Chờ nhập thông tin')return h;
  var sv='';try{sv=localStorage.dc_nv||''}catch(e){}
  var b=MOPEN[r.r]
