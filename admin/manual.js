@@ -5,6 +5,8 @@
 var _cardM=card,_cfM=cf;
 card=function(r){
  var h=_cardM(r);
+ /* v54: chưa có số hóa đơn thì CHƯA hiện nút TRAO QUÀ (khách nhập + xác nhận xong mới hiện) */
+ if(!r.hd&&r.tt!='Đã trao')h=h.replace("<div class='rc w'>","<div class='rc '>").replace(/<button class=['"]go['"][\s\S]*?<\/button>|<div class=['"]?hint['"]?><i>[\s\S]*?<\/i><\/div>/,"<div class='hint'><i>⏳ Đã đua xong – chờ khách nhập số hóa đơn rồi bấm XÁC NHẬN</i></div>");
  if(r.nv)h=h.replace('<b>🎁 ','<b>🔑 Mã NV (không có hóa đơn) · 🎁 ');
  /* v53: đua xong là có lượt ngay, khách có thể chưa nhập hóa đơn */
  if(!r.hd)h=h.replace('Hóa đơn: <b></b>','Hóa đơn: <i>khách chưa nhập</i>');
@@ -20,3 +22,11 @@ cf=async function(r){
  catch(e){x.tt=o1;x.ng=o2;hr();alert(e.message)}
 };
 setInterval(function(){if(U&&T=='h'&&!document.hidden&&H&&Date.now()-HT>15000&&$('ht'))loadH()},3000);
+
+/* v54: báo ngay trên admin nếu Apps Script CHƯA chạy bản FlowV2.gs mới (khi đó lượt đua chỉ hiện sau khi khách nhập hóa đơn) */
+call('pub').then(function(d){
+ if(d&&d.ghiNgay>=54)return;
+ var w=document.createElement('div');w.className='warn';w.id='gsw';
+ w.textContent='⚠️ Apps Script CHƯA cập nhật bản mới: khách đua xong quà chưa hiện ở đây. Dán đè tệp FlowV2.gs rồi Triển khai → Quản lý triển khai → Sửa → Phiên bản mới.';
+ var v=$('v');v.parentNode.insertBefore(w,v)
+}).catch(function(){});

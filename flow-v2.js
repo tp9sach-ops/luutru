@@ -1,4 +1,5 @@
-/* v2.3: đua xong gọi 'raced' ghi lượt ngay (admin có nút TRAO QUÀ liền).
+/* v2.4: gửi 'raced' ngay khi bấm BẮT ĐẦU, nhớ trong máy (dc_q) và gửi lại đến khi máy chủ nhận (tải lại, mất mạng, chuyển app).
+   Admin thấy quà ngay (chờ hóa đơn); khách XÁC NHẬN hóa đơn thì admin có nút TRAO QUÀ.
    LUỒNG v2: vào trang thấy ngay đường đua + nút BẮT ĐẦU -> đua -> trúng quà -> NHẬP SỐ HÓA ĐƠN -> nhân viên TRAO QUÀ được ngay (chia sẻ là tùy chọn).
    v2.1: lấy sẵn kết quả đua trước khi bấm để bấm BẮT ĐẦU là chạy ngay.
    Cần Apps Script có thêm tệp FlowV2.gs (repo vongquay): lệnh 'racetry', 'bill', và 'pub' trả hdSau:true.
@@ -46,6 +47,26 @@ function adopt(){
 function legacy(){if(mode!=='wait')return;mode='legacy';root.classList.remove('v2');b.remove()}
 
 var api0=window.api;
+/* ===== Hàng đợi ghi lượt đua lên trang admin ===== */
+var QK='dc_q',QTTL=6*3600e3,sending={};
+function qAll(){try{return(JSON.parse(localStorage.getItem(QK)||'[]')||[]).filter(function(q){return q&&q.tok&&Date.now()-q.t<QTTL})}catch(e){return[]}}
+function qSave(l){try{localStorage.setItem(QK,JSON.stringify(l.slice(-5)))}catch(e){}}
+var mem={};/* phòng khi máy chặn localStorage */
+function qAdd(tok){if(!tok)return;mem[tok]=mem[tok]||Date.now();var l=qAll();if(!l.some(function(q){return q.tok===tok})){l.push({tok:tok,t:Date.now()});qSave(l)}qSend()}
+function qDrop(tok){delete mem[tok];qSave(qAll().filter(function(q){return q.tok!==tok}))}
+function qList(){var o={};qAll().forEach(function(q){o[q.tok]=1});Object.keys(mem).forEach(function(k){o[k]=1});return Object.keys(o)}
+function qSend(){qList().forEach(function(tok){
+ if(sending[tok]&&Date.now()-sending[tok]<20000)return;
+ sending[tok]=Date.now();
+ api0('raced',{tok:tok}).then(function(){delete sending[tok];qDrop(tok)},function(x){delete sending[tok];
+  /* máy chủ từ chối hẳn (quá hạn, hết quà, chưa có lệnh) thì thôi; lỗi mạng thì giữ lại để gửi tiếp */
+  if(/Yêu cầu không hợp lệ|quá hạn|vừa hết/.test(String(x&&x.message||'')))qDrop(tok)})})}
+setInterval(qSend,4000);
+window.addEventListener('online',qSend);
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden){qSend();return}
+ try{if(navigator.sendBeacon)qList().forEach(function(tok){navigator.sendBeacon(window.CFG.API,new Blob([JSON.stringify({a:'raced',tok:tok})],{type:'text/plain'}))})}catch(e){}});
+setTimeout(qSend,0);
 /* lấy sẵn lượt đua (máy chủ chưa ghi gì) -> bấm là chạy ngay, không phải chờ mạng */
 var pre=null;
 function prefetch(s){
@@ -53,7 +74,7 @@ function prefetch(s){
  var x=pre={s:s,t:Date.now(),bad:false};x.p=api0('racetry',{store:s});x.p.catch(function(){x.bad=true})}
 window.api=function(a,d){
  if(a==='race'&&d&&d.hd===PH){var x=pre;pre=null;var fresh=function(){return api0('racetry',{store:d.store})};
-  return x&&x.s===d.store&&!x.bad&&Date.now()-x.t<300000?x.p.catch(fresh):fresh()}
+  return(x&&x.s===d.store&&!x.bad&&Date.now()-x.t<300000?x.p.catch(fresh):fresh()).then(function(r){qAdd(r&&r.tok);return r})}
  var p=api0.apply(this,arguments);
  if(a==='pub')p=p.then(function(x){if(x&&x.hdSau)adopt();else legacy();return x});
  return p};
@@ -79,6 +100,7 @@ b.onclick=function(){
 function wGet(){try{var w=JSON.parse(localStorage.getItem(WK)||'null');if(w&&w.r&&w.r.tok&&Date.now()-w.t<TTL)return w}catch(e){}return null}
 function wClear(){try{localStorage.removeItem(WK)}catch(e){}}
 var claim=window.DCclaim;
+/* máy chủ bản cũ vẫn chạy bình thường: lượt chỉ được ghi lúc khách xác nhận hóa đơn */
 function billForm(r){
  var rs=$('rs'),box=rs.querySelector('.box'),im=window.DC&&window.DC.img?window.DC.img(r.ten):null;rs.hidden=false;
  if(!wGet())try{localStorage.setItem(WK,JSON.stringify({r:r,t:Date.now()}))}catch(e){}
