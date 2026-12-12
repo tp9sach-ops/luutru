@@ -40,7 +40,7 @@ setInterval(function(){if(U&&T=='h'&&!document.hidden&&H&&Date.now()-HT>15000&&$
 
 /* v54: báo ngay trên admin nếu Apps Script CHƯA chạy bản FlowV2.gs mới (khi đó lượt đua chỉ hiện sau khi khách nhập hóa đơn) */
 call('pub').then(function(d){
- if(d&&d.ghiNgay>=56)return;
+ if(d&&d.ghiNgay>=57)return;
  var w=document.createElement('div');w.className='warn';w.id='gsw';
  w.textContent='⚠️ Apps Script CHƯA cập nhật bản mới: một số chức năng (hiện quà ngay khi đua xong, sửa số hóa đơn) chưa chạy. Dán đè tệp FlowV2.gs rồi Triển khai → Quản lý triển khai → Sửa → Phiên bản mới.';
  var v=$('v');v.parentNode.insertBefore(w,v)

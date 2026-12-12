@@ -29,13 +29,14 @@ function xoaL(i){
   await call('xoaLuot',{r:+i,hd:x.hd,qua:x.qua,pw:ov.querySelector('#dgP').value,ly:ov.querySelector('#dgL').value});
   ZD=null;HL=0;await loadH();PN=-1;poll()})
 }
+function hom(){var d=new Date(Date.now()+7*36e5);return d.toISOString().slice(0,10)}
 async function themL(){
  if(!AD){try{AD=await call('adminAll')}catch(e){alert(e.message);return}}
  var stores=U.stores.slice();if(!stores.length){alert('Chưa có cửa hàng');return}
  var cur=stores.indexOf(ST)>=0?ST:stores[0];
- var ov=dlg('➕ Thêm lịch sử quay','<label>Cửa hàng</label><select id="dgS">'+stores.map(function(s){return'<option'+(s==cur?' selected':'')+' value="'+esc(s)+'">'+esc(s)+'</option>'}).join('')+'</select><label>Quà</label><select id="dgQ"></select><label>Mã hóa đơn</label><input id="dgH" autocomplete="off" placeholder="Mã hóa đơn">'+PWF,'➕ THÊM',async function(o){
+ var ov=dlg('➕ Thêm lịch sử quay','<label>Cửa hàng</label><select id="dgS">'+stores.map(function(s){return'<option'+(s==cur?' selected':'')+' value="'+esc(s)+'">'+esc(s)+'</option>'}).join('')+'</select><label>Quà</label><select id="dgQ"></select><label>Mã hóa đơn</label><input id="dgH" autocomplete="off" placeholder="Mã hóa đơn"><label>Ngày quay</label><input id="dgD" type="date" value="'+hom()+'" max="'+hom()+'"><label>Ghi chú (không bắt buộc)</label><textarea id="dgG" rows="2" maxlength="300" placeholder="Ví dụ: khách quay hôm qua, bill bị lỗi máy in" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #cfd8d3;border-radius:10px"></textarea>'+PWF,'➕ THÊM',async function(o){
   var hd=o.querySelector('#dgH').value.trim();if(!hd)throw new Error('Vui lòng nhập mã hóa đơn');
-  await call('themLuot',{store:o.querySelector('#dgS').value,qua:o.querySelector('#dgQ').value,hd:hd,pw:o.querySelector('#dgP').value});
+  await call('themLuot',{store:o.querySelector('#dgS').value,qua:o.querySelector('#dgQ').value,hd:hd,ngay:o.querySelector('#dgD').value||hom(),gc:o.querySelector('#dgG').value,pw:o.querySelector('#dgP').value});
   FT='p';FQ='';HL=0;await loadH();PN=-1;poll()});
  function fq(){var s=ov.querySelector('#dgS').value,l=AD.prizes.filter(function(p){return p.store==s});ov.querySelector('#dgQ').innerHTML=l.length?l.map(function(p){return'<option value="'+esc(p.ten)+'">'+esc(p.ten)+' (tồn '+p.sl+')</option>'}).join(''):'<option value="">(cửa hàng chưa có quà)</option>'}
  ov.querySelector('#dgS').onchange=fq;fq()
@@ -43,11 +44,11 @@ async function themL(){
 var _tgVH=vH;
 vH=function(){_tgVH();if(U&&U.mgr&&H&&!$('addH')){var b=document.createElement('button');b.id='addH';b.className='sm';b.dataset.a='themL';b.textContent='➕ Thêm lịch sử quay';var v=$('v');v.insertBefore(b,v.firstChild)}};
 var _tgCard=card;
-card=function(r){return _tgCard(r).replace(/<\/div>$/,function(){return(U&&U.mgr?"<button class='sm' data-a='xoaL' data-i='"+r.r+"' style='color:#b00020;border-color:#b00020'>🗑️ Xóa</button>":'')+'</div>'})};
+card=function(r){return _tgCard(r).replace(/<\/div>$/,function(){return(r.gc?"<div class='hint'>📝 "+esc(r.gc)+'</div>':'')+(U&&U.mgr?"<button class='sm' data-a='xoaL' data-i='"+r.r+"' style='color:#b00020;border-color:#b00020'>🗑️ Xóa</button>":'')+'</div>'})};
 async function vZ(){
  $('v').innerHTML='<p>⏳ Đang tải lịch sử đã xóa...</p>';
  try{ZD=await call('histXoa')}catch(e){if(T=='z')er(e);return}
  if(T!='z')return;
  $('v').innerHTML='<h3 style="margin-top:0">🗑️ Lịch sử quay đã xóa ('+ZD.length+')</h3><p class=hint>Lưu để đối soát, không thể xóa. Xóa lượt không hoàn lại kho quà.</p>'
-  +(ZD.map(function(r){return "<div class='rc'><div class='rt'><b>🎁 "+esc(r.qua)+'</b><span>Quay: '+esc(r.t)+'</span></div><div>🏬 '+esc(r.ch)+'</div><div>👤 '+esc(r.ten)+' · '+esc(r.sdt)+'</div><div>🧾 Hóa đơn: <b>'+esc(r.hd||'(chưa có)')+'</b> · '+esc(r.tt)+(r.ng?' – '+esc(r.ng):'')+"</div><div class=err>🗑️ Xóa lúc "+esc(r.tx)+' bởi '+esc(r.nx)+(r.ly?' – '+esc(r.ly):'')+'</div>'+(r.sua?"<div class='hint'>✏️ "+esc(r.sua)+'</div>':'')+'</div>'}).join('')||'<p class=hint>Chưa có lượt nào bị xóa.</p>')
+  +(ZD.map(function(r){return "<div class='rc'><div class='rt'><b>🎁 "+esc(r.qua)+'</b><span>Quay: '+esc(r.t)+'</span></div><div>🏬 '+esc(r.ch)+'</div><div>👤 '+esc(r.ten)+' · '+esc(r.sdt)+'</div><div>🧾 Hóa đơn: <b>'+esc(r.hd||'(chưa có)')+'</b> · '+esc(r.tt)+(r.ng?' – '+esc(r.ng):'')+"</div><div class=err>🗑️ Xóa lúc "+esc(r.tx)+' bởi '+esc(r.nx)+(r.ly?' – '+esc(r.ly):'')+'</div>'+(r.sua?"<div class='hint'>✏️ "+esc(r.sua)+'</div>':'')+(r.gc?"<div class='hint'>📝 "+esc(r.gc)+'</div>':'')+'</div>'}).join('')||'<p class=hint>Chưa có lượt nào bị xóa.</p>')
 }
